@@ -143,7 +143,7 @@ class DatabaseSeeder extends Seeder
         $agentSeq = 1;
         foreach ($orgRows as $orgIdx => $org) {
             for ($a = 0; $a < 4; $a++) {
-                $callType = $callTypes[($agentSeq + $a) % 2];
+                $callType = $callTypes[$agentSeq % 2];
                 $transferEnabled = $org->has_call_transfer && ($a % 2 === 0);
                 $agentsData[] = [
                     'organization_id' => $org->id,
