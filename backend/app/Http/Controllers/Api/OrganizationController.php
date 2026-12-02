@@ -34,17 +34,16 @@ class OrganizationController extends Controller
 
     public function export(Request $request): StreamedResponse
     {
-        $rows = $this->buildFilteredQuery($request)
+        $query = $this->buildFilteredQuery($request)
             ->withCount(['agents', 'campaigns'])
             ->withSum('callTransactions as total_revenue_cents', 'revenue_cents')
             ->withSum('callTransactions as total_cost_cents', 'cost_cents')
             ->withSum('callTransactions as total_profit_cents', 'profit_cents')
-            ->orderBy('id')
-            ->cursor();
+            ->orderBy('id');
 
         $filename = 'organizations_' . now()->format('Ymd_His') . '.csv';
 
-        return response()->streamDownload(function () use ($rows) {
+        return response()->streamDownload(function () use ($query) {
             $handle = fopen('php://output', 'w');
             fputcsv($handle, [
                 'ID', 'Name', 'Slug', 'Billing Email', 'Phone', 'Status',
@@ -53,27 +52,29 @@ class OrganizationController extends Controller
                 'Agents Count', 'Campaigns Count', 'Revenue (USD)', 'Cost (USD)', 'Profit (USD)', 'Created At',
             ]);
 
-            foreach ($rows as $org) {
-                fputcsv($handle, [
-                    $org->id,
-                    $org->name,
-                    $org->slug,
-                    $org->billing_email,
-                    $org->phone ?? '',
-                    $org->status,
-                    $org->has_sms ? 'Yes' : 'No',
-                    $org->has_call_transfer ? 'Yes' : 'No',
-                    $org->has_caller_memory ? 'Yes' : 'No',
-                    $org->wallet_balance_credits,
-                    $org->max_concurrent_calls,
-                    $org->agents_count,
-                    $org->campaigns_count,
-                    number_format(((int) ($org->total_revenue_cents ?? 0)) / 100, 2, '.', ''),
-                    number_format(((int) ($org->total_cost_cents ?? 0)) / 100, 2, '.', ''),
-                    number_format(((int) ($org->total_profit_cents ?? 0)) / 100, 2, '.', ''),
-                    $org->created_at?->toIso8601String(),
-                ]);
-            }
+            $query->chunk(500, function ($rows) use ($handle) {
+                foreach ($rows as $org) {
+                    fputcsv($handle, [
+                        $org->id,
+                        $org->name,
+                        $org->slug,
+                        $org->billing_email,
+                        $org->phone ?? '',
+                        $org->status,
+                        $org->has_sms ? 'Yes' : 'No',
+                        $org->has_call_transfer ? 'Yes' : 'No',
+                        $org->has_caller_memory ? 'Yes' : 'No',
+                        $org->wallet_balance_credits,
+                        $org->max_concurrent_calls,
+                        $org->agents_count,
+                        $org->campaigns_count,
+                        number_format(((int) ($org->total_revenue_cents ?? 0)) / 100, 2, '.', ''),
+                        number_format(((int) ($org->total_cost_cents ?? 0)) / 100, 2, '.', ''),
+                        number_format(((int) ($org->total_profit_cents ?? 0)) / 100, 2, '.', ''),
+                        $org->created_at?->toIso8601String(),
+                    ]);
+                }
+            });
 
             fclose($handle);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);

@@ -28,11 +28,51 @@ class ContactListParser
      */
     public function parseUploadedFile(UploadedFile $file, int $organizationId, ?int $ignoreCampaignId = null): array
     {
-        $spreadsheet = IOFactory::load($file->getRealPath());
+        $ext = strtolower($file->getClientOriginalExtension());
+
+        if (in_array($ext, ['csv', 'txt'], true)) {
+            $rows = $this->readCsvRows($file->getRealPath());
+
+            return $this->processRows($rows, $organizationId, $ignoreCampaignId);
+        }
+
+        $reader = match ($ext) {
+            'xlsx' => IOFactory::createReader('Xlsx'),
+            'xls' => IOFactory::createReader('Xls'),
+            default => IOFactory::createReaderForFile($file->getRealPath()),
+        };
+        $spreadsheet = $reader->load($file->getRealPath());
         $sheet = $spreadsheet->getActiveSheet();
         $rows = $sheet->toArray(null, true, true, false);
 
         return $this->processRows($rows, $organizationId, $ignoreCampaignId);
+    }
+
+    /**
+     * Read CSV natively via fgetcsv so E.164 '+' prefixes are never coerced into integers.
+     *
+     * @return array<int, array<int, string|null>>
+     */
+    private function readCsvRows(string $path): array
+    {
+        $rows = [];
+        $handle = fopen($path, 'rb');
+        if ($handle === false) {
+            return [];
+        }
+
+        $isFirst = true;
+        while (($data = fgetcsv($handle)) !== false) {
+            if ($isFirst && isset($data[0])) {
+                $data[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $data[0]) ?? $data[0];
+                $isFirst = false;
+            }
+            $rows[] = $data;
+        }
+
+        fclose($handle);
+
+        return $rows;
     }
 
     /**

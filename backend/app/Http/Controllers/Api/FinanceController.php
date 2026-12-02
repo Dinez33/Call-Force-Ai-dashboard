@@ -56,14 +56,14 @@ class FinanceController extends Controller
 
     public function exportLedger(Request $request): StreamedResponse
     {
-        $rows = $this->buildLedgerQuery($request)
+        $query = $this->buildLedgerQuery($request)
             ->with(['organization:id,name', 'agent:id,name'])
             ->orderByDesc('occurred_at')
-            ->cursor();
+            ->orderByDesc('id');
 
         $filename = 'finance_ledger_' . now()->format('Ymd_His') . '.csv';
 
-        return response()->streamDownload(function () use ($rows) {
+        return response()->streamDownload(function () use ($query) {
             $handle = fopen('php://output', 'w');
             fputcsv($handle, [
                 'Call SID', 'Organization', 'Agent', 'Direction', 'Call Type',
@@ -71,23 +71,25 @@ class FinanceController extends Controller
                 'Profit/Loss (USD)', 'Status', 'Occurred At',
             ]);
 
-            foreach ($rows as $tx) {
-                fputcsv($handle, [
-                    $tx->call_sid,
-                    $tx->organization?->name ?? 'N/A',
-                    $tx->agent?->name ?? 'N/A',
-                    $tx->direction,
-                    $tx->call_type,
-                    $tx->from_number,
-                    $tx->to_number,
-                    $tx->duration_seconds,
-                    number_format($tx->cost_cents / 100, 2, '.', ''),
-                    number_format($tx->revenue_cents / 100, 2, '.', ''),
-                    number_format($tx->profit_cents / 100, 2, '.', ''),
-                    $tx->status,
-                    $tx->occurred_at?->toIso8601String(),
-                ]);
-            }
+            $query->chunk(500, function ($rows) use ($handle) {
+                foreach ($rows as $tx) {
+                    fputcsv($handle, [
+                        $tx->call_sid,
+                        $tx->organization?->name ?? 'N/A',
+                        $tx->agent?->name ?? 'N/A',
+                        $tx->direction,
+                        $tx->call_type,
+                        $tx->from_number,
+                        $tx->to_number,
+                        $tx->duration_seconds,
+                        number_format($tx->cost_cents / 100, 2, '.', ''),
+                        number_format($tx->revenue_cents / 100, 2, '.', ''),
+                        number_format($tx->profit_cents / 100, 2, '.', ''),
+                        $tx->status,
+                        $tx->occurred_at?->toIso8601String(),
+                    ]);
+                }
+            });
 
             fclose($handle);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
