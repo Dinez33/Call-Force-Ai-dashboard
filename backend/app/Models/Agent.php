@@ -55,3 +55,4 @@ class Agent extends Model
         return $this->hasMany(Campaign::class);
     }
 }
+

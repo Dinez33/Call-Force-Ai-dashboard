@@ -130,3 +130,4 @@ class RolePermissionsTest extends TestCase
         $this->assertSoftDeleted('organizations', ['id' => $org->id]);
     }
 }
+

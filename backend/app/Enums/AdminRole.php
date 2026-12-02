@@ -89,3 +89,4 @@ enum AdminRole: string
         return in_array($permission, $this->permissions(), true);
     }
 }
+

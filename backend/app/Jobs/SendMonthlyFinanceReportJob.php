@@ -96,3 +96,4 @@ class SendMonthlyFinanceReportJob implements ShouldQueue
         );
     }
 }
+

@@ -32,3 +32,4 @@ class AuditLogController extends Controller
         return response()->json($logs);
     }
 }
+

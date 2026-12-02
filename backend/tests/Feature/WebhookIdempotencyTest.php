@@ -193,3 +193,4 @@ class WebhookIdempotencyTest extends TestCase
         $this->assertStringEndsWith('7766', (string) $response->json('gateway.secret_key_masked'));
     }
 }
+

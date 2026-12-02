@@ -248,3 +248,4 @@ export interface DashboardData {
   }>;
   recent_purchases: PackagePurchase[];
 }
+

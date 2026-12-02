@@ -50,3 +50,4 @@ class PackagePurchase extends Model
         return $this->belongsTo(User::class, 'initiated_by_user_id');
     }
 }
+

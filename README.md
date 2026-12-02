@@ -92,3 +92,4 @@ Feature test coverage includes:
 6. **What Was Skipped & Why**
    - *Real Telephony / LLM Streaming & WebSockets (Reverb/Pusher):* Outbound dialing uses `FakeDialerService` as specified, and live campaign progress uses lightweight 2.5s polling while a campaign is `running`/`queued` instead of standing up a separate WebSocket server—keeping local setup under 10 commands.
    - *QR Image Library:* The 2FA setup modal provides the standard `otpauth://totp/...` URI and Base32 secret rather than bundling a frontend/backend QR image renderer, keeping dependencies lean while remaining compatible with any RFC 6238 authenticator app.
+

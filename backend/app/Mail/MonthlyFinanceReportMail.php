@@ -34,3 +34,4 @@ class MonthlyFinanceReportMail extends Mailable
         );
     }
 }
+

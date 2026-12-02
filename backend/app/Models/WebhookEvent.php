@@ -30,3 +30,4 @@ class WebhookEvent extends Model
         return $this->belongsTo(PackagePurchase::class);
     }
 }
+

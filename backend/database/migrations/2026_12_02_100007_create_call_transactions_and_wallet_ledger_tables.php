@@ -58,3 +58,4 @@ return new class extends Migration
         Schema::dropIfExists('call_transactions');
     }
 };
+

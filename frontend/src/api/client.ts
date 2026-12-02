@@ -47,3 +47,4 @@ export async function downloadAuthenticatedFile(url: string, fallbackFilename: s
   a.remove();
   URL.revokeObjectURL(blobUrl);
 }
+

@@ -248,3 +248,4 @@ class AuthController extends Controller
         ];
     }
 }
+

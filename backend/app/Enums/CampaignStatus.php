@@ -29,3 +29,4 @@ enum CampaignStatus: string
         return in_array($this->value, self::activeValues(), true);
     }
 }
+

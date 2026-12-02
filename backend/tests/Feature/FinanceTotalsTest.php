@@ -153,3 +153,4 @@ class FinanceTotalsTest extends TestCase
         Queue::assertPushed(SendMonthlyFinanceReportJob::class);
     }
 }
+

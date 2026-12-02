@@ -103,3 +103,4 @@ class TotpService
         return $output;
     }
 }
+

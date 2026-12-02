@@ -78,3 +78,4 @@ class PaymentGatewayConfig extends Model
         ];
     }
 }
+

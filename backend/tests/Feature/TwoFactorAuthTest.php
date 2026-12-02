@@ -53,3 +53,4 @@ class TwoFactorAuthTest extends TestCase
             ->assertJsonStructure(['token', 'user' => ['id', 'role', 'permissions']]);
     }
 }
+

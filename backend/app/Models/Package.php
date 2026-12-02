@@ -35,3 +35,4 @@ class Package extends Model
         return $this->hasMany(PackagePurchase::class);
     }
 }
+

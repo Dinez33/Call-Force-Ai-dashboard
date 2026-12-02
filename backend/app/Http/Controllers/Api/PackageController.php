@@ -128,3 +128,4 @@ class PackageController extends Controller
         return response()->json(['message' => 'Package deleted.']);
     }
 }
+

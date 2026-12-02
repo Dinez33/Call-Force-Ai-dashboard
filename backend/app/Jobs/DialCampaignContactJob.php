@@ -149,3 +149,4 @@ class DialCampaignContactJob implements ShouldQueue
         }
     }
 }
+

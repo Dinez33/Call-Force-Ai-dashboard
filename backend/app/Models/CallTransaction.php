@@ -56,3 +56,4 @@ class CallTransaction extends Model
         return $this->belongsTo(Campaign::class);
     }
 }
+

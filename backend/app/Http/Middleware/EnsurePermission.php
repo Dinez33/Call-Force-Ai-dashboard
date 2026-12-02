@@ -28,3 +28,4 @@ class EnsurePermission
         return $next($request);
     }
 }
+

@@ -61,3 +61,4 @@ class Campaign extends Model
         return $this->hasMany(CampaignContact::class);
     }
 }
+

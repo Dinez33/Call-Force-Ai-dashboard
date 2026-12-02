@@ -223,3 +223,4 @@ class CampaignLifecycleTest extends TestCase
         Queue::assertPushed(DialCampaignContactJob::class, 2);
     }
 }
+

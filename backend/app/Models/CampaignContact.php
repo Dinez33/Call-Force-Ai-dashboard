@@ -48,3 +48,4 @@ class CampaignContact extends Model
         return $this->belongsTo(Organization::class);
     }
 }
+
